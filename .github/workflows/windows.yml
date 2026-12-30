@@ -1,0 +1,107 @@
+# Monta o instalador num Windows, instala, usa o app e desinstala. Só roda quando alguém pede.
+name: Windows
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --global pnpm@12.30.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm smoke
+      # Uma falha não esconde as seguintes: cada rodada conta tudo o que há para corrigir.
+      - run: pnpm usability
+        if: ${{ !cancelled() }}
+      - run: pnpm dist:win
+        id: pacote
+        if: ${{ !cancelled() }}
+
+      # A mesma versão com o nome antigo, para conferir a troca de nome numa atualização.
+      - run: pnpm --filter @scriptorium/desktop exec electron-builder --win --x64 --publish never "-c.productName=Scriptorium v2" "-c.nsis.shortcutName=Scriptorium v2" "-c.directories.output=dist-antigo"
+        if: ${{ !cancelled() && steps.pacote.outcome == 'success' }}
+
+      - name: Instalar
+        id: instalado
+        if: ${{ !cancelled() && steps.pacote.outcome == 'success' }}
+        run: |
+          # Como no computador de quem já usa: a nossa versão com o nome antigo e o Scriptorium original.
+          $desktop = [Environment]::GetFolderPath('Desktop')
+          $menu = [Environment]::GetFolderPath('Programs')
+          $original = "$env:LOCALAPPDATA\Programs\Scriptorium"
+          $p = Start-Process (Get-Item apps/desktop/dist-antigo/*-instalador.exe) -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or -not (Test-Path "$desktop\Scriptorium v2.lnk")) { throw 'A versão com o nome antigo não foi instalada.' }
+          New-Item -ItemType Directory $original | Out-Null
+          Copy-Item "$env:WINDIR\System32\notepad.exe" "$original\Scriptorium.exe"
+          $shell = New-Object -ComObject WScript.Shell
+          foreach ($place in $desktop, $menu) {
+            $link = $shell.CreateShortcut("$place\Scriptorium.lnk"); $link.TargetPath = "$original\Scriptorium.exe"; $link.Save()
+          }
+
+          $setup = Get-Item apps/desktop/dist/*-instalador.exe
+          $p = Start-Process $setup -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "O instalador saiu com o código $($p.ExitCode)." }
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Scriptorium.exe' | Where-Object { $_.DirectoryName -ne $original }
+          if (@($exe).Count -ne 1) { throw "Esperava um app instalado, achei $(@($exe).Count)." }
+          "Instalado em $($exe.FullName)"
+          foreach ($place in $desktop, $menu) {
+            if (Test-Path "$place\Scriptorium v2.lnk") { throw "Sobrou o atalho antigo em $place." }
+            foreach ($pair in @('Scriptorium', $exe.FullName), @('Scriptorium original', "$original\Scriptorium.exe")) {
+              if (-not (Test-Path "$place\$($pair[0]).lnk")) { throw "Falta o atalho $($pair[0]) em $place." }
+              $target = $shell.CreateShortcut("$place\$($pair[0]).lnk").TargetPath
+              if ($target -ne $pair[1]) { throw "O atalho $($pair[0]) em $place abre $target." }
+            }
+          }
+          'Atalhos certos, e o do Scriptorium original foi mantido.'
+          "SCRIPTORIUM_APP=$($exe.FullName)" >> $env:GITHUB_ENV
+
+      - name: Usar o app instalado
+        id: uso
+        if: ${{ !cancelled() && steps.instalado.outcome == 'success' }}
+        working-directory: apps/desktop
+        run: node scripts/packaged.mjs ../../imagens
+
+      - name: Desinstalar sem perder os dados
+        if: ${{ !cancelled() && steps.instalado.outcome == 'success' }}
+        run: |
+          $app = Start-Process $env:SCRIPTORIUM_APP -PassThru
+          Start-Sleep 8
+          if ($app.HasExited) { throw 'O app fechou sozinho.' }
+          taskkill /T /F /PID $app.Id | Out-Null
+          Start-Sleep 2
+          $data = "$env:APPDATA\scriptorium-v2\data\user.db"
+          if (-not (Test-Path $data)) { throw 'O app não criou os dados na pasta esperada.' }
+          $folder = Split-Path $env:SCRIPTORIUM_APP
+          Start-Process "$folder\Uninstall Scriptorium.exe" -ArgumentList '/S' -Wait
+          for ($i = 0; $i -lt 30 -and (Test-Path $env:SCRIPTORIUM_APP); $i++) { Start-Sleep 1 }
+          if (Test-Path $env:SCRIPTORIUM_APP) { throw 'O app continuou instalado.' }
+          if (-not (Test-Path $data)) { throw 'Desinstalar apagou os dados da pessoa.' }
+          'Desinstalado; os dados continuam.'
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: imagens
+          path: imagens
+          if-no-files-found: ignore
+          retention-days: 7
+      # Sai se o app instalado funcionou, mesmo que outra conferência falhe; a rodada continua vermelha.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.uso.outcome == 'success' }}
+        with:
+          name: instalador
+          path: apps/desktop/dist/*-instalador.exe
+          compression-level: 0
+          retention-days: 14

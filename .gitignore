@@ -1,0 +1,24 @@
+node_modules/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+.env*
+*.log
+
+# Bibliotecas e bancos pessoais nunca vão para o repositório
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.spt
+/biblioteca/
+
+# Textos baixados. O STEPBible pede para não republicar os arquivos.
+/fontes/
+
+# Ferramentas de cada um.
+/.claude/
+/.impeccable/
+.playwright-cli/

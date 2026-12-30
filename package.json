@@ -1,0 +1,32 @@
+{
+  "name": "scriptorium",
+  "version": "0.0.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @scriptorium/desktop dev",
+    "dev:clean": "pnpm --filter @scriptorium/desktop dev:clean",
+    "dev:debug": "pnpm --filter @scriptorium/desktop exec electron-vite dev --remoteDebuggingPort 9222",
+    "pw": "playwright-cli",
+    "build": "pnpm --filter @scriptorium/desktop build",
+    "start": "pnpm --filter @scriptorium/desktop start",
+    "smoke": "pnpm --filter @scriptorium/desktop smoke",
+    "usability": "pnpm --filter @scriptorium/desktop usability",
+    "dist:win": "pnpm --filter @scriptorium/desktop dist:win",
+    "dist:mac": "pnpm --filter @scriptorium/desktop dist:mac",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit -p packages/core && tsc --noEmit -p packages/db && tsc --noEmit -p packages/importer && tsc --noEmit -p apps/desktop/tsconfig.node.json && tsc --noEmit -p apps/desktop/tsconfig.web.json"
+  },
+  "devDependencies": {
+    "@playwright/cli": "0.1.27",
+    "@types/node": "^24.9.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

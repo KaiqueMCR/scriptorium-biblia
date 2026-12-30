@@ -1,0 +1,55 @@
+# Monta o .dmg em cada tipo de Mac, instala, usa o app e guarda o arquivo. Só roda quando alguém pede.
+name: Mac
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  dmg:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, system: macos-latest }
+          - { arch: x64, system: macos-15-intel }
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --global pnpm@12.30.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm --filter @scriptorium/desktop dist:mac --${{ matrix.arch }}
+
+      - name: Instalar
+        run: |
+          hdiutil attach apps/desktop/dist/*-mac-${{ matrix.arch }}.dmg -nobrowse -mountpoint /tmp/scriptorium-dmg
+          test -L /tmp/scriptorium-dmg/Applications
+          cp -R /tmp/scriptorium-dmg/Scriptorium.app /Applications/
+          hdiutil detach /tmp/scriptorium-dmg
+          codesign --verify --deep --strict /Applications/Scriptorium.app
+          lipo -archs /Applications/Scriptorium.app/Contents/MacOS/Scriptorium
+
+      - name: Usar o app instalado
+        working-directory: apps/desktop
+        env:
+          SCRIPTORIUM_APP: /Applications/Scriptorium.app/Contents/MacOS/Scriptorium
+        run: node scripts/packaged.mjs ../../imagens
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: imagens-${{ matrix.arch }}
+          path: imagens
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dmg-${{ matrix.arch }}
+          path: apps/desktop/dist/*.dmg
+          compression-level: 0
+          retention-days: 14

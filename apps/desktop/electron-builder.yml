@@ -1,0 +1,56 @@
+# O "v2" fica só aqui e na pasta dos dados: é por eles que o instalador reconhece e atualiza quem já usa.
+appId: com.scriptorium.v2
+productName: Scriptorium
+directories:
+  output: dist
+files:
+  - out/**
+  - resources/icon.png
+  - resources/cross-references.gz
+  - resources/strong-words.gz
+  - resources/almeida-1911.zip
+  - package.json
+  # Só o motor do banco deste sistema; sem o código-fonte dele.
+  - "!node_modules/better-sqlite3/{deps,src,binding.gyp}"
+  - "!node_modules/node-addon-api"
+asarUnpack:
+  - "**/*.node"
+# O better-sqlite3 já traz o binário pronto para cada sistema.
+npmRebuild: false
+icon: resources/icon.png
+electronLanguages: [pt-BR, en-US]
+afterPack: scripts/check-package.mjs
+# ${platform} seria o sistema de quem monta, não o de destino: por isso o nome por extenso.
+# "package.json" na frente: uma lista só de exclusões faria entrar a pasta inteira.
+win:
+  target: nsis
+  # Ao lado do programa, para qualquer pessoa abrir. O Electron põe as dele.
+  extraFiles:
+    - { from: ../../LICENSE, to: LICENCA-Scriptorium.txt }
+    - { from: out/licencas-de-terceiros.txt, to: LICENCAS-de-terceiros.txt }
+  files: ["package.json", "!node_modules/better-sqlite3/prebuilds/!(win32-${arch}).node"]
+mac:
+  target: dmg
+  category: public.app-category.reference
+  # Sem conta paga da Apple: a assinatura "-" não diz quem fez o app, mas sem ela os Macs com chip da Apple o dão como danificado.
+  identity: "-"
+  hardenedRuntime: false
+  # Fora de Resources, a assinatura não fecha.
+  extraResources:
+    - { from: ../../LICENSE, to: LICENCA-Scriptorium.txt }
+    - { from: out/licencas-de-terceiros.txt, to: LICENCAS-de-terceiros.txt }
+  files: ["package.json", "!node_modules/better-sqlite3/prebuilds/!(darwin-${arch}).node"]
+dmg:
+  title: Scriptorium ${version}
+  artifactName: Scriptorium-${version}-mac-${arch}.${ext}
+nsis:
+  # Um clique, só para o usuário atual: não pede senha de administrador.
+  oneClick: true
+  perMachine: false
+  installerLanguages: [pt_BR]
+  language: "1046"
+  shortcutName: Scriptorium
+  include: scripts/installer.nsh
+  # Notas e grifos são da pessoa: desinstalar não apaga.
+  deleteAppDataOnUninstall: false
+  artifactName: Scriptorium-${version}-instalador.${ext}
