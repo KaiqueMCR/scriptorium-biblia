@@ -1,6 +1,6 @@
 # Colaborar com o Scriptorium
 
-Toda ajuda é bem-vinda. Para uma mudança grande ou um recurso novo, abra uma [Issue](https://github.com/KaiqueMCR/scriptorium/issues) primeiro: evita trabalho repetido ou fora da direção do projeto.
+Toda ajuda é bem-vinda. Para uma mudança grande ou um recurso novo, abra uma [Issue](https://github.com/KaiqueMCR/scriptorium-biblia/issues) primeiro: evita trabalho repetido ou fora da direção do projeto.
 
 O app usa Electron, React e TypeScript, com SQLite, pnpm e Vitest.
 

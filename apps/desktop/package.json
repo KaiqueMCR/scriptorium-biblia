@@ -47,6 +47,6 @@
     "react-dom": "^19.3.0",
     "vite": "^8.4.6"
   },
-  "description": "Estudo bíblico offline, com a sua própria biblioteca",
+  "description": "Software Livre de Estudo Bíblico e Teológico",
   "author": "Scriptorium"
 }

@@ -419,7 +419,7 @@ export interface ScriptoriumApi {
 }
 
 /** Onde saem as versões novas. */
-export const DOWNLOADS = "https://github.com/KaiqueMCR/scriptorium/releases/latest";
+export const DOWNLOADS = "https://github.com/KaiqueMCR/scriptorium-biblia/releases/latest";
 
 export const CHANNELS = {
   open: "reader:open",

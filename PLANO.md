@@ -277,7 +277,7 @@ Ordem dos formatos: Markdown/TXT, EPUB, DOCX/HTML, PDF com texto, OCR.
 
 ## 6. O que ainda não existe
 
-O núcleo está pronto. A ordem do que vem depois se decide nas [Issues](https://github.com/KaiqueMCR/scriptorium/issues).
+O núcleo está pronto. A ordem do que vem depois se decide nas [Issues](https://github.com/KaiqueMCR/scriptorium-biblia/issues).
 
 - Revisão humana dos números Strong da Almeida
 - App para celular e instalador para Linux

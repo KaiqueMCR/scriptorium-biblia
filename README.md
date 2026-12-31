@@ -1,10 +1,10 @@
-# Scriptorium
+# Scriptorium — Software Livre de Estudo Bíblico e Teológico
 
 Aplicativo gratuito de leitura e estudo bíblico, em português, que funciona sem internet.
 
 A Bíblia fica de um lado e, do outro, o comentário que você já tem, acompanhando o versículo.
 
-**[Baixar para Windows ou Mac](https://github.com/KaiqueMCR/scriptorium/releases/latest)** · [Relatar um problema](https://github.com/KaiqueMCR/scriptorium/issues) · [Colaborar](CONTRIBUTING.md)
+**[Baixar para Windows ou Mac](https://github.com/KaiqueMCR/scriptorium-biblia/releases/latest)** · [Relatar um problema](https://github.com/KaiqueMCR/scriptorium-biblia/issues) · [Colaborar](CONTRIBUTING.md)
 
 > O projeto ainda está em teste. Guarde uma cópia de segurança em **Configurações** antes de atualizar.
 
@@ -26,7 +26,7 @@ Este é um projeto em evolução, aberto à participação da comunidade. Você 
 
 Precisa de Windows 10 ou 11, de 64 bits.
 
-1. Abra a [página de downloads](https://github.com/KaiqueMCR/scriptorium/releases/latest).
+1. Abra a [página de downloads](https://github.com/KaiqueMCR/scriptorium-biblia/releases/latest).
 2. Em **Assets**, baixe o arquivo que termina em `-instalador.exe`. Não baixe "Source code": ele traz o código, não o programa.
 3. Abra o arquivo. O Windows deve avisar "O Windows protegeu o computador", porque o instalador ainda não tem assinatura digital. Se você o baixou desta página, clique em **Mais informações** e em **Executar assim mesmo**.
 4. O app instala sem pedir senha de administrador e abre sozinho.
@@ -35,7 +35,7 @@ Precisa de Windows 10 ou 11, de 64 bits.
 
 Precisa do macOS 13 ou mais novo.
 
-1. Abra a [página de downloads](https://github.com/KaiqueMCR/scriptorium/releases/latest).
+1. Abra a [página de downloads](https://github.com/KaiqueMCR/scriptorium-biblia/releases/latest).
 2. Em **Assets**, baixe o arquivo do seu Mac: `-mac-arm64.dmg` se ele tem chip da Apple (M1 ou mais novo), `-mac-x64.dmg` se tem processador Intel. O menu da maçã › **Sobre Este Mac** mostra qual é.
 3. Abra o arquivo e arraste o Scriptorium para **Applications**.
 4. Abra o app. O macOS deve bloquear a primeira vez, porque não o reconhece como de um desenvolvedor registrado na Apple. Se você o baixou desta página, vá em **Ajustes do Sistema** › **Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
@@ -140,14 +140,14 @@ Vale para esses versículos. Aqui, "v. 31" vira um link.
 ## Atualizações e cópia de segurança
 
 1. Em **Configurações**, clique em **Guardar uma cópia** e salve o arquivo fora do computador.
-2. Leia as novidades na [página de downloads](https://github.com/KaiqueMCR/scriptorium/releases).
+2. Leia as novidades na [página de downloads](https://github.com/KaiqueMCR/scriptorium-biblia/releases).
 3. Instale a versão nova por cima da antiga. Notas, grifos, sermões e materiais continuam.
 
 O app não avisa sozinho quando sai uma versão nova: em **Configurações**, clique em **Ver se há versão nova** para abrir a página de downloads. Depois de atualizar, não dá para voltar a uma versão anterior.
 
 ## Erros, dúvidas e sugestões
 
-Use a página de [Issues](https://github.com/KaiqueMCR/scriptorium/issues): entre na sua conta do GitHub e clique em **New issue**. Não é preciso linguagem técnica. Conte, se puder:
+Use a página de [Issues](https://github.com/KaiqueMCR/scriptorium-biblia/issues): entre na sua conta do GitHub e clique em **New issue**. Não é preciso linguagem técnica. Conte, se puder:
 
 - a versão do Scriptorium e do Windows;
 - o que você estava fazendo, passo a passo;
